@@ -99,6 +99,38 @@ source $ZSH/oh-my-zsh.sh
 # Aliases
 alias zshconfig="vi ~/.zshrc"
 alias ohmyzsh="vi ~/.oh-my-zsh"
-alias wrk="cd ~/Workspace"
+alias wrk="cd ~/workspace"
 alias cls="clear"
 
+export PATH="/opt/homebrew/opt/node@18/bin:$PATH"
+export PATH="$PATH:/Users/deniskyashif/.dotnet/tools"
+
+# Load Angular CLI autocompletion.
+# source <(ng completion script)
+
+# brew install pure zplug
+export ZPLUG_HOME=/opt/homebrew/Cellar/zplug/2.4.2/
+source $ZPLUG_HOME/init.zsh
+
+zplug "mafredri/zsh-async", from:github
+zplug "sindresorhus/pure", use:pure.zsh, from:github, as:theme
+zplug "zdharma/fast-syntax-highlighting", as:plugin, defer:2
+zplug "zsh-users/zsh-autosuggestions", as:plugin, defer:2
+zplug load
+
+# Install plugins if there are plugins that have not been installed
+if ! zplug check --verbose; then
+    printf "Install? [y/N]: "
+    if read -q; then
+        echo; zplug install
+    fi
+fi
+
+export PATH="/opt/homebrew/opt/node@24/bin:$PATH"
+
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+
+# Added by get-aspire-cli.sh
+export PATH="$HOME/.aspire/bin:$PATH"

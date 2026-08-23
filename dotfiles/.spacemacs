@@ -32,8 +32,7 @@ This function should only modify configuration layer settings."
 
    ;; List of configuration layers to load.
    dotspacemacs-configuration-layers
-   '(markdown
-     html
+   '(html
      yaml
      python
      javascript
@@ -48,7 +47,7 @@ This function should only modify configuration layer settings."
      emacs-lisp
      git
      helm
-    lsp
+     lsp
      markdown
      multiple-cursors
      org
@@ -56,8 +55,8 @@ This function should only modify configuration layer settings."
      ;;        shell-default-height 30
      ;;        shell-default-position 'bottom)
      ;; spell-checking
-     ;; syntax-checking
-     ;; version-control
+     syntax-checking
+     version-control
      treemacs)
 
 
@@ -242,13 +241,8 @@ It should only modify the values of Spacemacs settings."
    ;; List of themes, the first of the list is loaded when spacemacs starts.
    ;; Press `SPC T n' to cycle to the next theme in the list (works great
    ;; with 2 themes variants, one dark and one light)
-   dotspacemacs-themes '(nord
-                         zenburn
-                         modus-operandi
-                         solarized-dark
-                         solarized-light
-                         spacemacs-dark
-                         spacemacs-light)
+   dotspacemacs-themes '(modus-operandi-tinted
+                         nord)
 
    ;; Set the theme for the Spaceline. Supported themes are `spacemacs',
    ;; `all-the-icons', `custom', `doom', `vim-powerline' and `vanilla'. The
@@ -430,7 +424,7 @@ It should only modify the values of Spacemacs settings."
    ;;   :size-limit-kb 1000)
    ;; When used in a plist, `visual' takes precedence over `relative'.
    ;; (default nil)
-   dotspacemacs-line-numbers nil
+   dotspacemacs-line-numbers 'relative
 
    ;; Code folding method. Possible values are `evil', `origami' and `vimish'.
    ;; (default 'evil)
@@ -473,7 +467,7 @@ It should only modify the values of Spacemacs settings."
    ;; List of search tool executable names. Spacemacs uses the first installed
    ;; tool of the list. Supported tools are `rg', `ag', `pt', `ack' and `grep'.
    ;; (default '("rg" "ag" "pt" "ack" "grep"))
-   dotspacemacs-search-tools '("rg" "ag" "ack" "grep")
+   dotspacemacs-search-tools '("rg" "grep")
 
    ;; Format specification for setting the frame title.
    ;; %a - the `abbreviated-file-name', or `buffer-name'
@@ -579,7 +573,8 @@ configuration.
 Put your configuration code here, except for variables that should be set
 before packages are loaded."
 
-  (setq org-agenda-files '("~/org"))
+  (setq org-agenda-files
+        (directory-files-recursively "~/org" "\\.org$"))
 
   (setq org-todo-keywords
         '((sequence "TODO(t)" "PROG(p)" "DONE(d)")))
@@ -589,7 +584,7 @@ before packages are loaded."
 
   ;; Customized view for the daily workflow. (Command: ", a n")
   (setq org-agenda-custom-commands
-        '(("n" "My Weekly Agenda with All the Tasks"
+        '(("n" "My Agenda"
            ((agenda "" nil)
             (todo "PROG" nil)
             (todo "TODO" nil)
@@ -599,13 +594,20 @@ before packages are loaded."
   (setq org-todo-keyword-faces
         '(("PROG" . (:foreground "orange" :weight bold))))
 
-
   (with-eval-after-load 'evil
-    (define-key evil-normal-state-map (kbd "j") 'evil-next-visual-line)
-    (define-key evil-normal-state-map (kbd "k") 'evil-previous-visual-line))
+    (dolist (hook '(markdown-mode-hook
+                    org-mode-hook
+                    text-mode-hook))
+      (add-hook hook
+                (lambda ()
+                  (evil-local-set-key 'normal (kbd "j") #'evil-next-visual-line)
+                  (evil-local-set-key 'normal (kbd "k") #'evil-previous-visual-line)))))
 
-  ;; Ensure soft wrapping is enabled for Markdown files
-  (add-hook 'markdown-mode-hook 'visual-line-mode)
+  ;; Hide continuation arrows for visually wrapped lines.
+  (setq-default fringe-indicator-alist
+                '((continuation . nil)
+                  (truncation . nil)))
+
   )
 
 
@@ -622,7 +624,40 @@ This function is called at the very end of Spacemacs initialization."
    ;; Your init file should contain only one such instance.
    ;; If there is more than one, they won't work right.
    '(package-selected-packages
-     '(ef-themes solarized-theme nord-theme zenburn-theme yasnippet-snippets ws-butler writeroom-mode winum which-key volatile-highlights vi-tilde-fringe uuidgen use-package unfill undo-tree treemacs-projectile treemacs-persp treemacs-magit treemacs-icons-dired treemacs-evil toc-org term-cursor symon symbol-overlay string-inflection string-edit-at-point spacemacs-whitespace-cleanup spacemacs-purpose-popwin spaceline space-doc smeargle restart-emacs request rainbow-delimiters quickrun popwin pcre2el password-generator paradox overseer orgit-forge org-superstar org-rich-yank org-projectile org-present org-pomodoro org-mime org-download org-contrib org-cliplink open-junk-file nameless mwim multi-line mmm-mode markdown-toc macrostep lorem-ipsum link-hint inspector info+ indent-guide hybrid-mode hungry-delete htmlize holy-mode hl-todo highlight-parentheses highlight-numbers highlight-indentation hide-comnt help-fns+ helm-xref helm-themes helm-swoop helm-purpose helm-projectile helm-org-rifle helm-org helm-mode-manager helm-make helm-ls-git helm-git-grep helm-descbinds helm-company helm-c-yasnippet helm-ag google-translate golden-ratio gnuplot gitignore-templates git-timemachine git-modes git-messenger git-link gh-md fuzzy flycheck-package flycheck-elsa flx-ido fancy-battery eyebrowse expand-region evil-visualstar evil-visual-mark-mode evil-unimpaired evil-tutor evil-textobj-line evil-surround evil-org evil-numbers evil-nerd-commenter evil-mc evil-matchit evil-lisp-state evil-lion evil-indent-plus evil-iedit-state evil-goggles evil-exchange evil-evilified-state evil-escape evil-easymotion evil-collection evil-cleverparens evil-args evil-anzu eval-sexp-fu emr elisp-slime-nav elisp-def editorconfig dumb-jump drag-stuff dotenv-mode dired-quick-sort diminish devdocs define-word column-enforce-mode clean-aindent-mode centered-cursor-mode auto-yasnippet auto-highlight-symbol auto-compile all-the-icons aggressive-indent ace-link ace-jump-helm-line ac-ispell)))
+     '(ac-ispell ace-jump-helm-line ace-link aggressive-indent all-the-icons
+                 auto-compile auto-highlight-symbol auto-yasnippet
+                 centered-cursor-mode clean-aindent-mode column-enforce-mode
+                 define-word devdocs diminish dired-quick-sort dotenv-mode
+                 drag-stuff dumb-jump editorconfig ef-themes elisp-def
+                 elisp-slime-nav emr eval-sexp-fu evil-anzu evil-args
+                 evil-cleverparens evil-collection evil-easymotion evil-escape
+                 evil-evilified-state evil-exchange evil-goggles evil-iedit-state
+                 evil-indent-plus evil-lion evil-lisp-state evil-matchit evil-mc
+                 evil-nerd-commenter evil-numbers evil-org evil-surround
+                 evil-textobj-line evil-tutor evil-unimpaired
+                 evil-visual-mark-mode evil-visualstar expand-region eyebrowse
+                 fancy-battery flx-ido flycheck-elsa flycheck-package fuzzy gh-md
+                 git-link git-messenger git-modes git-timemachine
+                 gitignore-templates gnuplot golden-ratio google-translate helm-ag
+                 helm-c-yasnippet helm-company helm-descbinds helm-git-grep
+                 helm-ls-git helm-make helm-mode-manager helm-org helm-org-rifle
+                 helm-projectile helm-purpose helm-swoop helm-themes helm-xref
+                 help-fns+ hide-comnt highlight-indentation highlight-numbers
+                 highlight-parentheses hl-todo holy-mode htmlize hungry-delete
+                 hybrid-mode indent-guide info+ inspector link-hint lorem-ipsum
+                 macrostep markdown-toc mmm-mode multi-line mwim nameless
+                 nord-theme norns open-junk-file org-cliplink org-contrib
+                 org-download org-mime org-pomodoro org-present org-projectile
+                 org-rich-yank org-superstar orgit-forge overseer paradox
+                 password-generator pcre2el popwin quickrun rainbow-delimiters
+                 request restart-emacs smeargle solarized-theme space-doc
+                 spaceline spacemacs-purpose-popwin spacemacs-whitespace-cleanup
+                 string-edit-at-point string-inflection symbol-overlay symon
+                 term-cursor toc-org treemacs-evil treemacs-icons-dired
+                 treemacs-magit treemacs-persp treemacs-projectile undo-tree
+                 unfill use-package uuidgen vi-tilde-fringe volatile-highlights
+                 which-key winum writeroom-mode ws-butler yasnippet-snippets
+                 zenburn-theme)))
   (custom-set-faces
    ;; custom-set-faces was added by Custom.
    ;; If you edit it by hand, you could mess it up, so be careful.

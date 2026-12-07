@@ -55,7 +55,7 @@ This function should only modify configuration layer settings."
      ;; (shell :variables
      ;;        shell-default-height 30
      ;;        shell-default-position 'bottom)
-     ;; spell-checking
+     spell-checking
      syntax-checking
      version-control
      treemacs)
@@ -612,6 +612,8 @@ before packages are loaded."
                   (truncation . nil)))
 
   ;; --- Writing ---
+  (setq ispell-program-name "/opt/homebrew/bin/hunspell"
+        ispell-dictionary "en_US")
   (with-eval-after-load 'olivetti
     (setq olivetti-body-width 102))
   (dolist (hook '(org-mode-hook markdown-mode-hook))

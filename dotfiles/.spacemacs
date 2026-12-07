@@ -36,7 +36,8 @@ This function should only modify configuration layer settings."
      yaml
      python
      javascript
-     csharp
+     (csharp :variables
+             csharp-backend 'lsp)
      ;; ----------------------------------------------------------------
      ;; Example of useful layers you may want to use right away.
      ;; Uncomment some layer names and press `SPC f e R' (Vim style) or
@@ -68,7 +69,9 @@ This function should only modify configuration layer settings."
    ;; `dotspacemacs/user-config'. To use a local version of a package, use the
    ;; `:location' property: '(your-package :location "~/path/to/your-package/")
    ;; Also include the dependencies as they will not be resolved automatically.
-   dotspacemacs-additional-packages '()
+   dotspacemacs-additional-packages
+   '(olivetti
+     gptel)
 
    ;; A list of packages that cannot be updated.
    dotspacemacs-frozen-packages '()
@@ -241,8 +244,7 @@ It should only modify the values of Spacemacs settings."
    ;; List of themes, the first of the list is loaded when spacemacs starts.
    ;; Press `SPC T n' to cycle to the next theme in the list (works great
    ;; with 2 themes variants, one dark and one light)
-   dotspacemacs-themes '(modus-operandi-tinted
-                         nord)
+   dotspacemacs-themes '(nord)
 
    ;; Set the theme for the Spaceline. Supported themes are `spacemacs',
    ;; `all-the-icons', `custom', `doom', `vim-powerline' and `vanilla'. The
@@ -572,6 +574,7 @@ This function is called at the very end of Spacemacs startup, after layer
 configuration.
 Put your configuration code here, except for variables that should be set
 before packages are loaded."
+  (setq mac-command-modifier 'meta)
 
   (setq org-agenda-files
         (directory-files-recursively "~/org" "\\.org$"))
@@ -607,6 +610,32 @@ before packages are loaded."
   (setq-default fringe-indicator-alist
                 '((continuation . nil)
                   (truncation . nil)))
+
+  ;; --- Writing ---
+  (with-eval-after-load 'olivetti
+    (setq olivetti-body-width 102))
+  (dolist (hook '(org-mode-hook markdown-mode-hook))
+    (add-hook hook #'olivetti-mode)
+    (add-hook hook #'visual-line-mode)
+    (add-hook hook #'flyspell-mode))
+
+  ;; --- gptel (Azure Foundry; key read from ~/.authinfo) ---
+  (with-eval-after-load 'gptel
+    (setq gptel-default-mode 'org-mode
+          gptel-model 'gpt-6.2-sol
+          gptel-backend
+          (gptel-make-azure "Azure Foundry"
+            :protocol "https"
+            :host "sbx-azopenai.services.ai.azure.com"
+            :endpoint "/openai/deployments/gpt-6.2-sol/chat/completions?api-version=2024-10-21"
+            :stream t
+            :key #'gptel-api-key-from-auth-source
+            :models '(gpt-6.2-sol))))
+
+  (spacemacs/set-leader-keys
+    "og" #'gptel-menu
+    "oG" #'gptel
+    "or" #'gptel-rewrite)
 
   )
 
